@@ -1,21 +1,16 @@
-import type { Nodes } from 'mdast'
+import type { InlineMath } from 'mdast-util-math'
 import remarkParse from 'remark-parse'
 import { unified } from 'unified'
+import { visit } from 'unist-util-visit'
 import { describe, expect, it } from 'vitest'
 import { chatMarkdownRemarkPlugins } from './chat-markdown-pipeline'
 
 function inlineMath(source: string): string[] {
   const processor = unified().use(remarkParse).use(chatMarkdownRemarkPlugins)
   const found: string[] = []
-  const visit = (node: Nodes): void => {
-    if (node.type === 'inlineMath') {
-      found.push(node.value)
-    }
-    if ('children' in node) {
-      node.children.forEach(visit)
-    }
-  }
-  visit(processor.runSync(processor.parse(source)))
+  visit(processor.runSync(processor.parse(source)), 'inlineMath', (node: InlineMath) => {
+    found.push(node.value)
+  })
   return found
 }
 
