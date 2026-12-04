@@ -79,7 +79,11 @@ function CardTitle({
       disabled={card.isDeleting || affiliateListMode}
       showUnreadEmphasis={card.showUnreadEmphasis || rolledUpUnread}
       dimReadTitle={props.dimWhenRead === true && !card.isActiveSurface}
-      className="text-[13px] leading-5"
+      className={cn(
+        'text-[13px] leading-5',
+        // One-line cards: the title takes its full width before the branch gets any, and keeps some beside badges.
+        card.newCardStyleV2 && !card.titleRenaming && 'max-w-max grow-[999] basis-14'
+      )}
       editingClassName="flex-1"
       titleWrapper={props.tooltip === false ? withoutTitleTooltip : undefined}
       onEditingChange={affiliateListMode ? undefined : card.setTitleRenaming}

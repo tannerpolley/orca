@@ -122,4 +122,46 @@ describe('default workspace card', () => {
       }
     }
   })
+
+  // Folding line 2 into the title row must not drop any of what it drew.
+  it('keeps every Minimal card part on one line', () => {
+    const facts = {
+      ws: { title: 'Fix math', name: 'Fix math', branch: 'fix/math', identity: 'fix/math' },
+      options: {
+        style: 'v2',
+        show: { ...allShown, host: true, inlineAgents: true },
+        agentRows: 'compact'
+      },
+      git: { conflictOperation: 'cherry-pick', cacheTimerActive: true },
+      agents: { count: 2 },
+      lineage: { toggleable: true },
+      links: { count: 1, nonReviewCount: 0, hasReview: true },
+      ports: { count: 1 },
+      place: {},
+      host: { kind: 'ssh', contextLabel: 'lab' }
+    }
+    const { content, frame } = compiled.render(facts, null)
+    const drawn = flatten(content).map(({ node }) => node)
+    expect(frame.singleLine).toBe(true)
+    expect(drawn.some((node) => node.props.marker === 'meta-row')).toBe(false)
+    for (const el of [
+      'ChildToggle',
+      'AgentMarkStack',
+      'IdentityLabel',
+      'ConflictBadge',
+      'CacheTimer',
+      'HostBadge',
+      'Indicators',
+      'TitlePrSlot',
+      'TitleStatus'
+    ]) {
+      expect(drawn.filter((node) => node.el === el).length, el).toBe(1)
+    }
+    const sameName = { ...facts, ws: { ...facts.ws, title: 'fix/math' } }
+    expect(
+      flatten(compiled.render(sameName, null).content).some(
+        ({ node }) => node.el === 'IdentityLabel'
+      )
+    ).toBe(false)
+  })
 })

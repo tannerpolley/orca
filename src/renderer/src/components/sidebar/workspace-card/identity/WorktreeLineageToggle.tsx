@@ -81,6 +81,7 @@ export function WorktreeLineageToggle({
       data-worktree-card-identity-indicator={inline ? '' : undefined}
       className="relative z-10 h-auto min-h-4 max-w-full"
       aria-label={ariaLabel}
+      title={inline && description ? description : undefined}
       aria-describedby={description ? descriptionId : undefined}
       aria-expanded={!collapsed}
       onPointerDown={inline ? handlePointerDown : undefined}
@@ -110,7 +111,7 @@ export function WorktreeLineageToggle({
           )}
         </span>
         <span className="inline-flex min-w-0 max-w-full items-center gap-0.5">
-          {summary.length > 0 && (!inline || collapsed) ? (
+          {summary.length > 0 && !inline ? (
             <span
               className={cn(
                 'inline-flex min-w-0 flex-wrap items-center gap-0.5 border-l pl-1',
