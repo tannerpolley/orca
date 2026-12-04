@@ -13,6 +13,7 @@ import type { Processor } from 'unified'
 import type { VFile } from 'vfile'
 import {
   endsDollarAmount,
+  hasTexSyntax,
   isCitationBracketMath,
   markdownMathCloser,
   rejectsSingleDollarClose,
@@ -54,6 +55,7 @@ function construct(flow: boolean): Construct {
     let opener = ''
     let closer = ''
     let body = ''
+    let dollarAmount = false
     let token: Token
     let escaped = false
     let candidate: Token
@@ -146,9 +148,7 @@ function construct(flow: boolean): Construct {
         body += String.fromCharCode(code)
         return leadingNumber
       }
-      if (endsDollarAmount(charOf(code))) {
-        return nok(code)
-      }
+      dollarAmount = endsDollarAmount(charOf(code))
       return data(code)
     }
     function between(code: Code): State | undefined {
@@ -198,7 +198,11 @@ function construct(flow: boolean): Construct {
         body += '$'.repeat(closeSize)
         return between(code)
       }
-      if (opener === '$' && rejectsSingleDollarClose(closePrevious, charOf(code))) {
+      if (
+        opener === '$' &&
+        (rejectsSingleDollarClose(closePrevious, charOf(code)) ||
+          (dollarAmount && !hasTexSyntax(body)))
+      ) {
         return nok(code)
       }
       effects.exit('chatMathMarker')

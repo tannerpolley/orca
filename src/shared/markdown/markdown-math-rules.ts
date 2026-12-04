@@ -28,9 +28,17 @@ export function rejectsSingleDollarOpen(next: string | undefined): boolean {
   return isMathDelimiterSpace(next)
 }
 
-/** `$` and a number ending here is a price (`$5 or`, `$10;`, `$5?`), while `$5+2$` stays math. */
+/** `$` and a number ending here is a price (`$5 or`, `$10;`, `$5?`) unless `hasTexSyntax`, while `$5+2$` stays math. */
 export function endsDollarAmount(next: string | undefined): boolean {
   return isMathDelimiterSpace(next) || (next !== undefined && '!):;?'.includes(next))
+}
+
+/** `4.3 \times 10^{-8}` is TeX; prose between prices (`5 for x_1 and (`) has bare words outside commands and braces. */
+export function hasTexSyntax(body: string): boolean {
+  return (
+    /\\[a-zA-Z]|[\^_]/.test(body) &&
+    !/\p{L}{3}/u.test(body.replace(/\\[a-zA-Z]+|\{[^}]*(?:\}|$)/g, ' '))
+  )
 }
 
 /** A single `$` closer after whitespace (`$5 + tax $`) or before a digit (`$3$4`) is no closer, so
