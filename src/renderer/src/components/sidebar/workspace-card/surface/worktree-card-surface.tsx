@@ -91,6 +91,8 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
           : newCardStyleV2
             ? 'py-1.5'
             : 'pt-1.25 pb-1.5',
+        // Crowded one-line cards drop chrome by this width so the title stays readable.
+        newCardStyleV2 && '@container/workspace-card',
         newCardStyleV2 && !frame.statusLane && 'pr-2',
         flushSurface && 'w-[calc(100%-0.25rem)]',
         // Navigation updates the live attribute before React; it must own the complete active style.

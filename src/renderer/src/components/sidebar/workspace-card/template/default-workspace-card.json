@@ -112,15 +112,9 @@
                   }
                 },
                 {
-                  "el": "Row",
+                  "el": "AgentMarkStack",
                   "when": "vars.inlineMarks",
-                  "props": { "overflow": "clip" },
-                  "children": [
-                    {
-                      "el": "AgentMarkStack",
-                      "props": { "hasHoverDetails": "=vars.hoverDetails && !ws.isRenaming" }
-                    }
-                  ]
+                  "props": { "hasHoverDetails": "=vars.hoverDetails && !ws.isRenaming" }
                 },
                 { "el": "ConflictBadge", "when": "vars.v2 && vars.conflict" },
                 { "el": "CacheTimer", "when": "vars.v2 && git.cacheTimerActive" },
@@ -176,7 +170,8 @@
                         },
                         { "el": "TitlePrSlot", "when": "vars.titlePr" },
                         {
-                          "el": "TitleStatus"
+                          "el": "TitleStatus",
+                          "props": { "crowded": "=vars.inlineChildren" }
                         }
                       ]
                     }

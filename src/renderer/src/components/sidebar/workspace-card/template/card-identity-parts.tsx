@@ -208,7 +208,9 @@ export const CARD_IDENTITY_PARTS = {
   Title: part(['dimWhenRead', 'tooltip'], (props, _children, card) => (
     <CardTitle props={props} card={card} />
   )),
-  TitleStatus: part([], () => <WorktreeCardTitleStatus />),
+  TitleStatus: part(['crowded'], (props) => (
+    <WorktreeCardTitleStatus crowded={props.crowded === true} />
+  )),
   TitlePrSlot: part([], (_props, _children, card) => <CardTitlePrSlot card={card} />),
   RepoChip: part(['hasHoverDetails'], (props, _children, card) =>
     card.repo ? (

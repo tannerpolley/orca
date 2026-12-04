@@ -94,7 +94,7 @@ export function WorktreeLineageToggle({
     >
       <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-x-1 gap-y-0.5 py-px">
         <span className="inline-flex shrink-0 items-center gap-1">
-          <Workflow className="size-2.5" />
+          <Workflow className={cn('size-2.5', inline && '@max-[12.5rem]/workspace-card:hidden')} />
           {inline ? (
             <span className="tabular-nums">{count}</span>
           ) : (
