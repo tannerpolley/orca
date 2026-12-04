@@ -35,10 +35,36 @@ export function endsDollarAmount(next: string | undefined): boolean {
 
 /** `4.3 \times 10^{-8}` is TeX; prose between prices (`5 for x_1 and (`) has bare words outside commands and braces. */
 export function hasTexSyntax(body: string): boolean {
-  return (
-    /\\[a-zA-Z]|[\^_]/.test(body) &&
-    !/\p{L}{3}/u.test(body.replace(/\\[a-zA-Z]+|\{[^}]*(?:\}|$)/g, ' '))
-  )
+  return /\\[a-zA-Z]|[\^_]/.test(body) && !/\p{L}{3}/u.test(stripCommandsAndBraces(body))
+}
+
+/** Blanks TeX commands and balanced brace groups (an unclosed `{` runs to the end); `\{` never nests. */
+function stripCommandsAndBraces(body: string): string {
+  let out = ''
+  let depth = 0
+  for (let i = 0; i < body.length; i++) {
+    const char = body[i]
+    if (char === '\\') {
+      let end = i + 1
+      while (/[a-zA-Z]/.test(body[end] ?? '')) {
+        end++
+      }
+      i = Math.max(end - 1, i + 1)
+      if (depth === 0) {
+        out += ' '
+      }
+    } else if (char === '{') {
+      depth++
+    } else if (char === '}' && depth > 0) {
+      depth--
+      if (depth === 0) {
+        out += ' '
+      }
+    } else if (depth === 0) {
+      out += char
+    }
+  }
+  return out
 }
 
 /** A single `$` closer after whitespace (`$5 + tax $`) or before a digit (`$3$4`) is no closer, so
